@@ -1,0 +1,14 @@
+{
+  "platform_tested": "Windows x86_64",
+  "python": "CPython 3.12.14",
+  "python_dependencies": "standard library with lzma, XZ preset 6 and CRC64",
+  "zig": "0.13.0",
+  "lld": "18.1.6",
+  "wheel": "ziglang-0.13.0-py3-none-win_amd64.whl",
+  "wheel_sha256": "b64b2aa936ebbfeecfbb2611df331a5474edebe1246b98c2f56d6ae4d58b71fc",
+  "zig_exe_sha256": "2e44af5bbf7a72ef8cbdae370284687c95d65a19affa469d2ad0364d905b8e84",
+  "target": "thumb-freestanding-eabihf",
+  "cpu": "cortex_m4",
+  "fpu": "fpv4-sp-d16",
+  "analysis_only": "Capstone 5.0.6"
+}

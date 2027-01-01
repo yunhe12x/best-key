@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CM42F · 12 层键位与水波预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eef6fc;background:radial-gradient(ellipse at 25% 0,#172737,#090d16 70%);font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}main{margin:auto;max-width:1130px;padding:4vh 24px}header,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:clamp(22px,3vw,34px);font-weight:600}small,b{letter-spacing:.12em;color:#64e4ce;font:600 13px ui-monospace,monospace}p,aside{color:#a4b6c8}button,select{font:inherit;border:1px solid #304055;color:#d7e3f3;border-radius:9px;background:#182333;padding:7px 13px;cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#6adacc;color:#87f4df}select{background:#0c1420}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:24px 0}nav button{font-size:14px;text-align:left;padding:8px}nav b{display:block;font-weight:400;font-size:11px}.shell{overflow:auto;margin:16px -8px;padding:12px 8px}.board{border-radius:20px;min-width:735px;background:#101723;border:1px solid #2b3747;padding:14px;box-shadow:0 10px 32px #0006}.row{display:flex;gap:6px;margin-bottom:6px}.key{padding:2px;min-width:0;font-size:clamp(11px,1.15vw,14px);height:clamp(58px,6.6vw,80px);background:linear-gradient(150deg,#253346,#141b28);border-color:#384254;border-bottom-width:4px;position:relative;overflow:hidden;white-space:normal;line-height:1.1}.key:active{transform:translateY(2px)}.key span{display:block;font-size:10px;color:#94a7bc;margin-top:6px}.strip{display:flex;gap:9px;margin:15px 5px 2px}.strip i{flex:1;border-radius:4px;height:5px}.actions{margin:14px 0}#status{color:#bce5fa;min-height:27px}aside{font-size:13px;border-top:1px solid #263347;margin-top:19px;padding-top:14px}@media(max-width:800px){nav{grid-template-columns:repeat(3,1fr)}main{padding:16px}nav button{font-size:12px}}
+</style>
+<main>
+<header><div><small>BEST KEY　/　CM42F LAB　·　R18</small><h1>涟漪与回声</h1></div><select id="mode" aria-label="选择水波"><option value="42">42 · 彩墨反弹</option><option value="40">40 · 反射水波</option></select><select id="power" aria-label="模拟连接路径"><option value="1">无线 · 槽位未知</option><option value="0">USB 有线</option><option value="2">蓝牙 1</option><option value="3" selected>蓝牙 2</option><option value="4">蓝牙 3</option><option value="5">2.4G</option></select></header>
+<p>点按键帽叠加水波。点击「左侧反弹」，观察波峰从左边缘沿 Z、X、C 返回。右上角切换连接路径，观察 Fn2 上的薄荷绿呼吸灯。按住蓝牙槽约 3 秒模拟配对。小字为主层键位。</p>
+<nav id="tabs"></nav>
+<div class="shell"><div class="board"><div id="matrix"></div><div class="strip" id="strip"></div></div></div>
+<div class="actions"><button id="reflect">左侧反弹</button><button id="meet">双波对撞</button><button id="demo">连击水波</button><button id="pair">模拟蓝牙 2 配对</button><button id="battery">模拟电量 65%</button><button id="home">返回主层</button></div>
+<div class="actions"><button id="burst">预览连击及松键待命</button><button id="meter">实机测速 · 双 Fn 亮绿后全松，再按住 A</button></div>
+<p id="rate">测速只在按钮有焦点时统计 A 的完整按下与松开，忽略系统自动重复。保持组合键直到显示结果。</p>
+<div id="status" role="status"></div>
+<aside>离线模拟，不访问键盘。预览中 Fn 点击后保持，实机为按住生效。水波、连击灯、功能提示、通道请求和电量示例参与演示，其他键仅预览位置。底灯按编号展开，屏幕色彩已提亮。按键扫描、真实光强、射频状态与省电时序需在实机验证。</aside>
+</main>
+<script>
+const keys=%%KEYS%%,rows=%%ROWS%%,names=%%NAMES%%;
+const binary=Uint8Array.from(atob("%%MODULE%%"),c=>c.charCodeAt(0));
+const fw=new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
+fw.setup();
+const $=id=>document.getElementById(id), add=(p,tag)=>p.appendChild(document.createElement(tag));
+const dict={KC_GESC:'Esc / ~',KC_BSPACE:'退格',KC_LSHIFT:'Shift',KC_LGUI:'Win',KC_LCTRL:'Ctrl',KC_RCTRL:'右 Ctrl',KC_LALT:'Alt',KC_SPACE:'空格',KC_ENTER:'Enter',KC_LEFT:'←',KC_RIGHT:'→',KC_DOWN:'↓',KC_UP:'↑',KC_DELETE:'Del',KC_PSCREEN:'截图',KC_PGDOWN:'PgDn',KC_KP_ASTERISK:'小键盘 ×',KC_KP_MINUS:'小键盘 −',KC_KP_PLUS:'小键盘 +',KC_KP_ENTER:'小键盘 ↵',KC_KP_SLASH:'小键盘 ÷',KC_LBRACKET:'[',KC_RBRACKET:']',KC_BSLASH:'\\',KC_SLASH:'/',KC_DOT:'.',KC_COMMA:',',KC_GRAVE:'~ / ' + String.fromCharCode(96),KC_SCOLON:';',KC_QUOTE:"'",KC_EQUAL:'=',KC_MINUS:'−',KC_VOLD:'音量−',KC_VOLU:'音量+',KC_MUTE:'静音',KC_MPRV:'上一首',KC_MNXT:'下一首',KC_MPLY:'播放',USER00:'蓝牙 1',USER01:'蓝牙 2',USER02:'蓝牙 3',USER03:'2.4G',USER04:'USB 复位',USER05:'删除配对',USER08:'锁定',USER09:'电量',RGB_MOD:'下个灯效',RGB_RMOD:'上个灯效',RGB_TOG:'灯开关',RM_SPDD:'减速',RM_SPDU:'加速',RGB_VAD:'亮度−',RGB_VAI:'亮度+',RGB_HUI:'色相+',RGB_HUD:'色相−',RGB_SAI:'饱和+',RGB_SAD:'饱和−'};
+function label(k){
+ if(k==='QK_BOOT')return '烧录 1.5s';
+ if(dict[k])return dict[k];
+ const m=k.match(/^(LSFT|LCTL|LALT|LGUI)\((.*)\)$/);
+ if(m)return ({LSFT:'⇧',LGUI:'Win+',LCTL:'Ctrl+',LALT:'Alt+'})[m[1]]+label(m[2]);
+ return k.replace(/^KC_/,'').replace(/^MO\((\d+)\)$/,'Fn$1').replace(/^TO\((\d+)\)$/,'→ L$1')
+}
+let layer=0,press=48,until=0,sequence=[],timer,paired=false;
+const caps=[],lights=[],tabs=[],lines=Array.from({length:4},()=>add($('matrix'),'div'));
+lines.forEach(e=>e.className='row');
+function show(n){
+ layer=n;
+ tabs.forEach((e,i)=>e.setAttribute('aria-pressed',String(i===n)));
+ caps.forEach(([e,k])=>{
+   const kc=keys[n][k];e.textContent=label(kc);e.title=kc;
+   if(kc!==keys[0][k])add(e,'span').textContent=label(keys[0][k])
+ });
+ $('status').textContent='L'+n+'　'+names[n]+'　'+(n===2?'功能键慢呼吸，所选路径为薄荷绿快呼吸。槽位未知时，底灯 53 呈蓝色。':n===11?'单独长按 Z 进入引导，V 为 F5。离线演示不会重启键盘。':n>=4?'左上角返回，底排右侧依次为上一层、下一层、主层。':'点击键帽或上方层号试用。')
+}
+function pair(n){$('power').value=String(n+2);fw.channel(18+n);$('status').textContent='蓝牙 '+(n+1)+' 配对请求 · 对应键闪动 15 秒，无连接结果判定。'}
+$('mode').onchange=()=>{sequence=[];fw.mode(+$('mode').value);show(0)};
+$('power').onchange=()=>{sequence=[];fw.channel(0);show(2)};
+function battery(){until=performance.now()+2500;$('status').textContent='示例电量 65% · 底灯显示四格。'}
+names.forEach((name,i)=>{const e=add($('tabs'),'button');add(e,'b').textContent='L'+i;e.append(name);e.onclick=()=>show(i);tabs.push(e)});
+for(const [k,w,i] of rows){
+ const e=add(lines[Math.floor(k/12)],'button');e.className='key';e.style.flex=w+' 1 0';lights[i]=e;caps.push([e,k]);
+ e.onpointerdown=()=>{press=k;paired=false;fw.hit(k);clearTimeout(timer);let key=keys[layer][k];if(/^USER0[012]$/.test(key))timer=setTimeout(()=>{paired=true;pair(+key.slice(-1))},3000)};
+ e.onclick=ev=>{
+    if(!ev.detail){fw.hit(k);paired=false}
+    const key=keys[layer][k],m=key.match(/^(?:TO|MO)\((\d+)\)$/);
+    if(m)show(+m[1]);
+    else if(/^USER0[0123]$/.test(key)){if(!paired){$('power').value=String(2+Number(key.slice(-1)));fw.channel(7+Number(key.slice(-1)));$('status').textContent=label(key)+' 切换请求'}}
+    else if(key==='USER04'){$('power').value='0';$('power').onchange()}
+    else if(key==='USER09')battery();
+    else $('status').textContent=label(key)+'　·　'+key+'　仅显示键位';
+ }
+}
+window.onpointerup=window.onpointercancel=window.onblur=()=>{press=48;clearTimeout(timer)};
+for(let i=42;i<57;i++)lights[i]=add($('strip'),'i');
+$('pair').onclick=()=>{show(2);pair(1)};$('home').onclick=()=>show(0);$('battery').onclick=battery;
+function play(slots,delay){show(0);until=0;fw.channel(0);const t=performance.now();sequence=slots.map((k,i)=>[t+delay*i,k])}
+$('demo').onclick=()=>play([13,21,5,28,1,11,19,26],125);
+$('meet').onclick=()=>play([15,21],0);
+$('reflect').onclick=()=>play([27],0);
+let burstEnd=0, measuring=false, started=false, down=false, cycles=0, deadline=0, stopTimer;
+$('burst').onclick=()=>{show(0);until=0;sequence=[];burstEnd=performance.now()+4000};
+const meter=$('meter');
+function finishRate(){
+ if(!measuring)return;
+ measuring=false;
+ $('rate').textContent='3 秒收到 '+cycles+' 次完整按放，平均 '+(cycles/3).toFixed(1)+' 次/秒。仅反映当前浏览器收到的事件。';
+}
+meter.onclick=()=>{
+ clearTimeout(stopTimer);measuring=true;started=down=false;cycles=0;
+ $('rate').textContent='按住双 Fn 至绿灯，全松后按住 A，测完再次长按双 Fn 退出。第一次松开报告后开始计时。';
+};
+meter.onblur=()=>{if(measuring){measuring=false;clearTimeout(stopTimer);$('rate').textContent='焦点已移开，测速取消。'}};
+meter.onkeydown=e=>{
+ if(measuring && e.code==='KeyA' && !e.repeat)down=true;
+};
+meter.onkeyup=e=>{
+ if(!measuring || e.code!=='KeyA' || !down)return;
+ down=false;
+ if(!started){
+   started=true;deadline=performance.now()+3000;stopTimer=setTimeout(finishRate,3000);
+   $('rate').textContent='测速中，请继续按住 3 秒…';
+ }else if(performance.now()<deadline)cycles++;
+};
+function paint(t){
+ while(sequence.length&&sequence[0][0]<=t)fw.hit(sequence.shift()[1]);
+ const ptr=fw.render(t|0,t<burstEnd?(burstEnd-t>3300?13:burstEnd-t>2400||burstEnd-t<850?14:12):layer,press,+$('power').value,t<until?65:255);
+ const pixels=new Uint32Array(fw.memory.buffer,ptr,57);
+ lights.forEach((e,i)=>{
+   const v=pixels[i],rgb=[16,8,0].map(b=>Math.min(255,Math.round(20*Math.sqrt((v>>b)&255)))).join(',');
+   e.style.boxShadow=v?'inset 0 -7px 22px rgba('+rgb+',.38),0 0 13px rgba('+rgb+',.34)':'none';
+   if(i<42)e.style.borderBottomColor=v?'rgb('+rgb+')':'#384254';
+   else e.style.background=v?'rgb('+rgb+')':'#293448'
+ });
+ setTimeout(()=>requestAnimationFrame(paint),25)
+}
+show(2);requestAnimationFrame(paint)
+</script></html>

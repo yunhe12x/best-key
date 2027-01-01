@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BK46 Keyboard</title>
-<meta name="description" content="BK46：46 键正交键盘，双直驱力反馈旋钮，机械轴与磁轴共用，三模加无线充电。逐层拆解。">
+<title>Best Key · BK46 硬件与 CM42F 固件</title>
+<meta name="description" content="拆解 BK46 的双直驱旋钮与磁轴设计，在线体验 CM42F R18 的 12 层键位、彩墨水波和常驻连击。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400&family=Noto+Sans+SC:wght@200;300;400&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@ nav .brand{font:500 13px var(--mono);letter-spacing:.3em}
 nav .links{display:flex;gap:22px;margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
 #theme{background:none;border:1px solid var(--line);color:var(--dim);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:12px}
-@media(max-width:820px){nav .links{display:none}nav #theme{margin-left:auto}}
+@media(max-width:1040px){nav .links{display:none}nav #theme{margin-left:auto}nav .wrap{gap:14px}}
 
 /* hero */
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:120px;padding-bottom:60px;position:relative}
@@ -211,19 +211,32 @@ footer{padding:80px 0 60px;border-top:1px solid var(--line);font-size:12px;color
 .reveal{opacity:0;transform:translateY(24px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.pulse{animation:none}}
+.paths{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.paths a{padding:12px 18px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:14px;text-decoration:none}
+.paths a:first-child,.paths a:hover{background:var(--ink);color:var(--bg)}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin:36px 0}
+.labgrid article{border-top:1px solid var(--line);padding-top:20px}
+.labgrid h3{font-size:20px;margin:10px 0}
+.labgrid p{font-size:15px;color:var(--dim)}
+#firmware iframe{display:block;width:100%;height:850px;border:0;border-radius:18px;background:#090d16}
+#firmware{scroll-margin-top:48px;background:var(--bg2)}
+@media(max-width:760px){#firmware iframe{height:690px}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
-  <span class="brand">BK46</span>
+  <span class="brand">BEST KEY</span>
+  <a href="#firmware" style="color:var(--gold);font:13px var(--mono)">CM42F / R18</a>
   <div class="links"><a href="#stack">叠层</a><a href="#sense">感应</a><a href="#magnet">磁场</a><a href="#system">互联</a><a href="#knob">旋钮</a><a href="#module">模块</a><a href="#display">屏幕</a><a href="#pcb">电路板</a><a href="#case">外壳</a><a href="#status">状态</a></div>
   <button id="theme" aria-label="切换明暗">◐</button>
 </div></nav>
 
 <header class="hero wrap">
-  <div class="eyebrow">An open-hardware 40% instrument</div>
-  <h1>BK46<sup>REV.A</sup></h1>
-  <p class="lede">46 键正交键盘：左右上角各一个直驱力反馈旋钮，每个键位都能装机械轴或磁轴，有线、蓝牙、2.4G 三模，支持无线充电。外框每边只比键区宽 4.3 mm。</p>
+  <div class="eyebrow">Keyboard engineering / Hardware + Firmware</div>
+  <h1>Best Key</h1>
+  <p class="lede">在 BK46 上，探索直驱旋钮的力反馈与机械、磁轴共用的 46 键布局。在 CM42F 上，让 42 颗键灯告诉你下一步可以按什么。</p>
+  <div class="paths"><a href="#stack">拆解 BK46 硬件 ↓</a><a href="#firmware">体验 CM42F 固件 ↓</a></div>
+  <div class="mono small" style="margin-top:40px">BK46 &nbsp; / &nbsp; REV.A &nbsp; · &nbsp; 46 键正交设计</div>
   <div class="kb" id="kb"></div>
   <div class="hero-meta">
     <div><b>237.2</b><span>宽 mm</span></div>
@@ -232,6 +245,22 @@ footer{padding:80px 0 60px;border-top:1px solid var(--line);font-size:12px;color
     <div><b>~65 g</b><span>尼龙外壳</span></div>
   </div>
 </header>
+
+<section id="firmware"><div class="wrap">
+  <div class="sec-head"><div class="sec-num">FW / R18</div><div>
+    <h2>CM42F<br><em>42 颗键灯，12 层操作。</em></h2>
+    <p>先点「双波对撞」，再切到第 2 层。键位从彩色涟漪变成一张操作指南，当前选中的连接通道用薄荷绿呼吸提示。</p>
+    <div class="paths"><a href="firmware/cm42f/out-R18/CM42F-12.html" target="_blank" rel="noopener">全屏体验与测速 ↗</a><a href="https://github.com/yunhe12x/best-key/tree/main/firmware/cm42f">读源码与构建说明 ↗</a></div>
+  </div></div>
+  <iframe loading="lazy" title="CM42F R18 交互键盘与灯效预览" src="firmware/cm42f/out-R18/CM42F-12.html"></iframe>
+  <div class="labgrid">
+    <article><span class="sec-num">01 / LIGHT</span><h3>让每一圈波走完</h3><p>同时保留八个波源。每次落键带着自己的颜色向外扩散，撞到四边再折返，交汇时混色，沿途逐渐变暗。网页和固件共用渲染代码。</p></article>
+    <article><span class="sec-num">02 / TURBO</span><h3>松开停发，换键继续</h3><p>长按双 Fn 约 400 毫秒，绿灯亮后全松。按住字母或空格，目标键橙色呼吸，底部亮起双色追光。再次长按双 Fn 至红灯退出。</p></article>
+    <article><span class="sec-num">03 / RADIO</span><h3>切换设备，先释放按键</h3><p>切槽时先提交释放报告，等待本地队列排空和实体键松开。无线拥塞时跳过连击节拍。空闲时逐步调暗并关闭灯带。</p></article>
+  </div>
+  <p><strong>仅适用于兼容的 CM42F，严禁刷入 BK46。</strong> R18 已通过离线回归与重复构建。实机速度和续航取决于设备及链路。刷写前请备份键位并确认引导器兼容。</p>
+  <div class="paths"><a download href="firmware/cm42f/out-R18/CM42F-12-R18.uf2">下载 CM42F R18 · UF2</a><a href="https://github.com/yunhe12x/best-key/blob/main/firmware/cm42f/out-R18/KEYS.md">查看 12 层键位</a><a href="firmware/cm42f/out-R18/release.json">构建校验记录</a></div>
+</div></section>
 
 <section id="stack"><div class="wrap">
   <div class="sec-head reveal"><div class="sec-num">01 / STACK</div><div>
@@ -450,7 +479,7 @@ footer{padding:80px 0 60px;border-top:1px solid var(--line);font-size:12px;color
 
 <section id="status"><div class="wrap">
   <div class="sec-head reveal"><div class="sec-num">10 / STATUS</div><div>
-    <h2>当前进度<br><em>和尚待验证的部分</em></h2>
+    <h2>BK46 硬件进度<br><em>和尚待验证的部分</em></h2>
     <p>制作文件已经齐全，但还没有打样。打样前请先看第三列的风险。</p>
   </div></div>
   <div class="status reveal">
@@ -474,7 +503,7 @@ tools/kpy.sh pcb/gen_knob.py                        # 旋钮小板</pre>
 </div></section>
 
 <footer><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
-  <span class="mono">BK46 · REV.A · 2026</span><span>详细说明见 README.md</span>
+  <span class="mono">BEST KEY · BK46 REV.A / CM42F R18</span><a href="https://github.com/yunhe12x/best-key">GitHub ↗</a>
 </div></footer>
 
 <script>

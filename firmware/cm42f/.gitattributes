@@ -1,0 +1,3 @@
+* text eol=lf
+*.uf2 binary
+*.elf binary
